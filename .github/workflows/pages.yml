@@ -1,0 +1,89 @@
+name: Build site and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "tools/**"
+      - ".publish/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # content/ 是 E:\Fredman\Study 知识库与题库 Markdown 的副本（由 sync_publish.py 同步）
+      # --strip-answers 会剔除题卡的「作答与批改」与知识库里的「我的表现」「对策」等个人痕迹
+      - name: Build kb-data.json
+        run: python tools/kb_extract.py --root content --out build --strip-answers
+
+      - name: Build site
+        run: python tools/build_viewer.py --data build/kb-data.json --template tools/viewer_template.html --out site --mode site
+
+      # 隐私闸门 1：Markdown 幂等校验
+      # 已脱敏的 content/ 再跑一遍脱敏规则必须**毫无变化**；有变化即说明还残留个人痕迹。
+      # 规则来源唯一：tools/sync_publish.py（与本地推前闸门同一套代码）。
+      - name: Privacy check (markdown)
+        run: python tools/sync_publish.py --check --src content
+
+      # 隐私闸门 2：构建产物结构检查
+      # 题卡里不得再有「作答与批改」段；知识库字段名里不得再出现个人字段
+      - name: Privacy check (product)
+        run: |
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("build/kb-data.json", encoding="utf-8"))
+          bad = []
+          for p, q in d["questions"].items():
+              if "作答与批改" in q.get("sections", {}):
+                  bad.append("题卡含作答与批改: " + p)
+          PRIVATE = ("我的表现", "我的作答", "对策", "批改", "失分归因")
+          for f in d["files"]:
+              for ch in f["chapters"]:
+                  for b in ch["blocks"]:
+                      if b.get("type") != "entry":
+                          continue
+                      for fl in b["entry"].get("fields", []):
+                          if any(k in fl.get("label", "") for k in PRIVATE):
+                              bad.append("知识库含个人字段: " + fl.get("label", ""))
+          if bad:
+              print("PRIVACY CHECK FAILED")
+              for x in sorted(set(bad))[:20]:
+                  print(" -", x)
+              sys.exit(1)
+          print("privacy check passed")
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

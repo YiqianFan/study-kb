@@ -1,0 +1,6 @@
+# CI 产物：由 .github/workflows/pages.yml 重新生成，不入库
+build/
+site/
+
+__pycache__/
+*.pyc

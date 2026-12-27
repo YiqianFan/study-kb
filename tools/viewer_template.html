@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>知识库卡片 · Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --paper:#f2ece0;
+  --paper-2:#fcf9f2;
+  --paper-3:#e9e2d3;
+  --ink:#221f19;
+  --ink-2:#4b463c;
+  --ink-3:#837a6a;
+  --rule:rgba(34,31,25,.16);
+  --rule-2:rgba(34,31,25,.08);
+  --zhu:#a5322a;
+  --zhu-soft:#fbf0ec;
+  --dian:#2f5468;
+  --dian-soft:#eaf0f3;
+  --huang:#e6c05c;
+  --lv:#4b6a4d;
+  --serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Source Han Serif CN","Songti SC","STSong","宋体","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --latin:"Spectral","EB Garamond",Georgia,serif;
+  --shadow:0 1px 0 rgba(34,31,25,.04), 0 18px 40px -32px rgba(34,31,25,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(230,192,92,.10), transparent 60%),
+    radial-gradient(900px 600px at 100% 0%, rgba(47,84,104,.07), transparent 55%),
+    var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  font-size:15px;
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(34,31,25,.055) 1px, transparent 1px);
+  background-size:3px 3px;opacity:.5;
+}
+a{color:inherit}
+button{font-family:inherit}
+
+/* ---------- 顶栏 ---------- */
+header{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(180deg,#232019,#1b1914);
+  color:#f4efe3;border-bottom:1px solid rgba(0,0,0,.4);
+  box-shadow:0 10px 30px -24px rgba(0,0,0,.9);
+}
+.hd{
+  max-width:1520px;margin:0 auto;padding:14px 28px 13px;
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.brand h1{
+  font-size:19px;margin:0;letter-spacing:.14em;font-weight:600;white-space:nowrap;
+}
+.brand .sub{
+  font-family:var(--sans);font-size:11.5px;letter-spacing:.18em;color:#b9ae98;text-transform:uppercase;
+  border-left:1px solid rgba(244,239,227,.25);padding-left:12px;white-space:nowrap;
+}
+.search{
+  position:relative;flex:1 1 320px;max-width:560px;min-width:220px;
+}
+.search input{
+  width:100%;padding:9px 40px 9px 36px;border-radius:2px;
+  border:1px solid rgba(244,239,227,.22);background:rgba(244,239,227,.07);
+  color:#f6f1e5;font-family:var(--sans);font-size:13.5px;outline:none;
+  transition:border-color .18s, background .18s;
+}
+.search input:focus{border-color:var(--huang);background:rgba(244,239,227,.12)}
+.search input::placeholder{color:#8e856f}
+.search .ico{position:absolute;left:11px;top:50%;transform:translateY(-52%);color:#8e856f;font-size:13px;pointer-events:none}
+.search .cnt{
+  position:absolute;right:10px;top:50%;transform:translateY(-52%);
+  font-family:var(--sans);font-size:11px;color:#c9bfa6;pointer-events:none;letter-spacing:.05em;
+}
+.hd-right{margin-left:auto;display:flex;align-items:center;gap:16px;font-family:var(--sans);font-size:12px;color:#b9ae98}
+.hd-right b{color:#f0e9d9;font-weight:600}
+kbd{
+  font-family:var(--sans);font-size:10.5px;border:1px solid rgba(244,239,227,.25);
+  border-radius:3px;padding:1px 5px;color:#cbbfa6;margin:0 1px;
+}
+
+/* ---------- 主体 ---------- */
+.wrap{
+  position:relative;z-index:1;
+  max-width:1520px;margin:0 auto;padding:22px 28px 90px;
+  display:grid;grid-template-columns:274px minmax(0,1fr);gap:34px;
+}
+aside{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding-right:6px}
+aside::-webkit-scrollbar{width:7px}
+aside::-webkit-scrollbar-thumb{background:rgba(34,31,25,.18);border-radius:4px}
+
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tab{
+  font-family:var(--sans);font-size:13px;padding:6px 13px;border:1px solid var(--rule);
+  background:rgba(252,249,242,.7);color:var(--ink-2);cursor:pointer;border-radius:2px;
+  transition:.16s;letter-spacing:.04em;
+}
+.tab:hover{border-color:var(--ink-3);color:var(--ink)}
+.tab.on{background:var(--ink);color:#f4efe3;border-color:var(--ink)}
+.tab small{opacity:.6;margin-left:4px;font-size:11px}
+
+.side-h{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.2em;color:var(--ink-3);
+  text-transform:uppercase;margin:20px 0 8px;display:flex;align-items:center;gap:8px;
+}
+.side-h::after{content:"";flex:1;height:1px;background:var(--rule-2)}
+.mod{
+  display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid transparent;
+  padding:5px 8px 5px 10px;cursor:pointer;color:var(--ink-2);font-size:13.5px;font-family:var(--serif);
+  transition:.14s;border-radius:0 2px 2px 0;
+}
+.mod:hover{background:rgba(252,249,242,.85);color:var(--ink)}
+.mod.on{border-left-color:var(--zhu);background:rgba(252,249,242,.95);color:var(--ink);font-weight:500}
+.mod .n{float:right;font-family:var(--sans);font-size:11px;color:var(--ink-3)}
+.mod.empty{opacity:.35;cursor:default}
+.vol{display:flex;flex-wrap:wrap;gap:5px}
+.vchip{
+  font-family:var(--sans);font-size:11.5px;padding:3px 8px;border-radius:2px;cursor:pointer;
+  border:1px solid var(--rule);color:var(--ink-2);background:rgba(252,249,242,.6);transition:.14s;
+}
+.vchip:hover{border-color:var(--zhu);color:var(--zhu)}
+.vchip.on{background:var(--zhu);border-color:var(--zhu);color:#fff}
+
+/* ---------- 内容区 ---------- */
+main{min-width:0}
+.doc-head{
+  display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  padding-bottom:14px;margin-bottom:6px;border-bottom:2px solid var(--ink);
+}
+.doc-head h2{margin:0;font-size:26px;letter-spacing:.06em;font-weight:600}
+.doc-head .meta{font-family:var(--sans);font-size:12px;color:var(--ink-3);margin-left:auto;text-align:right;line-height:1.6}
+.intro{
+  font-size:13px;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--rule-2);
+  border-left:3px solid var(--huang);padding:10px 14px;margin:14px 0 22px;
+}
+.intro div{margin:2px 0}
+.intro code{font-family:var(--sans);font-size:12px;background:rgba(34,31,25,.06);padding:1px 5px;border-radius:2px}
+
+.chapter{margin:34px 0 0}
+.chapter > h3{
+  font-size:17px;margin:0 0 4px;font-weight:600;letter-spacing:.04em;
+  display:flex;align-items:center;gap:10px;
+}
+.chapter > h3::before{content:"";width:7px;height:7px;background:var(--zhu);transform:rotate(45deg);flex:none}
+.chapter > .cnt{font-family:var(--sans);font-size:11.5px;color:var(--ink-3);margin-bottom:12px;letter-spacing:.08em}
+
+.card{
+  position:relative;background:var(--paper-2);border:1px solid var(--rule);
+  padding:20px 24px 16px;margin:0 0 14px;box-shadow:var(--shadow);
+  animation:rise .3s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.card::before{
+  content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:3px;background:var(--zhu);
+  transform:scaleY(0);transform-origin:top;transition:transform .22s ease;
+}
+.card:hover::before{transform:scaleY(1)}
+.card-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:2px}
+.card-h h4{margin:0;font-size:17.5px;font-weight:600;line-height:1.5;letter-spacing:.02em;flex:1}
+.card-h h4 .pre{color:var(--ink-3);font-weight:400}
+.badge{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;padding:2px 8px;border-radius:2px;
+  border:1px solid var(--rule);color:var(--ink-3);white-space:nowrap;margin-top:4px;flex:none;
+}
+.badge.tk{border-color:rgba(47,84,104,.45);color:var(--dian);background:rgba(47,84,104,.07)}
+.badge.gl{border-color:rgba(165,50,42,.4);color:var(--zhu);background:rgba(165,50,42,.06)}
+.badge.wd{border-color:rgba(75,106,77,.4);color:var(--lv);background:rgba(75,106,77,.07)}
+.badge.er{border-color:rgba(34,31,25,.3);color:var(--ink-2);background:rgba(34,31,25,.05)}
+.card .rule{height:1px;background:var(--rule-2);margin:12px 0 12px}
+
+.f{margin:0 0 13px}
+.f:last-child{margin-bottom:0}
+.f-label{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:var(--ink-3);
+  text-transform:uppercase;margin-bottom:5px;display:flex;gap:8px;align-items:center;
+}
+.f-label .hint{letter-spacing:.02em;text-transform:none;color:var(--ink-3);opacity:.8}
+.f-body{font-size:14.5px;color:var(--ink)}
+.f-body p{margin:.35em 0}
+.f-signal{background:var(--dian-soft);border-left:3px solid var(--dian);padding:10px 14px}
+.f-pit{background:var(--zhu-soft);border-left:3px solid var(--zhu);padding:10px 14px}
+.f-plain{border-left:1px solid var(--rule);padding-left:12px}
+
+ul.dots{margin:.2em 0;padding-left:1.1em}
+ul.dots li{margin:.28em 0}
+ul.dots li::marker{color:var(--ink-3)}
+ol.steps{margin:.2em 0;padding-left:0;list-style:none;counter-reset:st}
+ol.steps > li{position:relative;padding-left:2.5em;margin:.42em 0;counter-increment:st}
+ol.steps > li::before{
+  content:counter(st);position:absolute;left:.2em;top:.05em;
+  font-family:var(--latin);font-size:16px;color:var(--zhu);font-weight:600;
+  border:1px solid rgba(165,50,42,.3);border-radius:50%;width:1.72em;height:1.72em;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+}
+ul.plain{margin:.2em 0;padding-left:1.05em}
+ul.plain > li{margin:.3em 0}
+ul.plain > li::marker{color:var(--ink-3)}
+.sub{margin:.3em 0 .3em 1.2em;padding-left:.85em;border-left:1px dashed var(--rule)}
+.sub > li{margin:.22em 0}
+
+.quote{
+  font-size:13px;color:var(--ink-2);background:rgba(34,31,25,.035);
+  padding:8px 12px;margin:.5em 0;border-left:2px solid var(--rule);
+}
+.qchip{
+  display:inline-block;font-family:var(--sans);font-size:11.5px;padding:1px 7px;margin:0 3px;
+  border:1px dotted var(--dian);color:var(--dian);border-radius:2px;cursor:pointer;
+  background:rgba(47,84,104,.06);transition:.14s;text-decoration:none;white-space:nowrap;
+}
+.qchip:hover{background:var(--dian);color:#fff;border-style:solid}
+.vtag{
+  display:inline-block;font-family:var(--sans);font-size:11.5px;padding:2px 9px;margin:3px 4px 0 0;
+  border:1px solid var(--rule);background:rgba(252,249,242,.8);color:var(--ink-2);
+  border-radius:2px;cursor:pointer;transition:.14s;
+}
+.vtag:hover{border-color:var(--zhu);color:var(--zhu)}
+.srcs{margin-top:2px}
+mark.hit{background:rgba(230,192,92,.55);color:inherit;padding:0 2px;border-radius:2px}
+strong{font-weight:600}
+em{font-style:normal;color:var(--zhu);border-bottom:1px solid rgba(165,50,42,.35)}
+code{font-family:var(--sans);font-size:.9em;background:rgba(34,31,25,.06);padding:1px 5px;border-radius:2px}
+hr{border:0;border-top:1px solid var(--rule-2);margin:10px 0}
+
+table.tb{width:100%;border-collapse:collapse;font-size:13.5px;margin:.4em 0}
+table.tb th{
+  text-align:left;font-family:var(--sans);font-size:11px;letter-spacing:.1em;color:var(--ink-3);
+  border-bottom:1px solid var(--ink);padding:6px 8px;font-weight:600;text-transform:uppercase;
+}
+table.tb td{padding:7px 8px;border-bottom:1px solid var(--rule-2);vertical-align:top}
+table.tb tr:hover td{background:rgba(230,192,92,.09)}
+
+.tex{font-family:var(--latin),var(--serif);font-style:italic;white-space:nowrap}
+.tex .frac{display:inline-flex;flex-direction:column;vertical-align:-0.55em;text-align:center;margin:0 .15em;font-size:.92em}
+.tex .frac .num{border-bottom:1px solid currentColor;padding:0 .2em}
+.tex .frac .den{padding:0 .2em}
+.tex sup,.tex sub{font-size:.68em;font-style:normal}
+.tex .vec{position:relative;display:inline-block;padding-top:.14em}
+.tex .vec::after{content:"→";position:absolute;left:50%;top:-.05em;transform:translateX(-50%);font-size:.5em;opacity:.75;line-height:1;font-style:normal}
+.tex .hat{position:relative;display:inline-block;padding-top:.1em}
+.tex .hat::after{content:"ˆ";position:absolute;left:50%;top:-.02em;transform:translateX(-50%);font-size:.6em;line-height:1;font-style:normal}
+.tex .bar{text-decoration:overline}
+
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);z-index:80;
+  background:var(--ink);color:#f4efe3;font-family:var(--sans);font-size:12.5px;
+  padding:9px 16px;border-radius:2px;opacity:0;pointer-events:none;transition:.24s;
+  box-shadow:0 12px 30px -18px rgba(0,0,0,.8);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{
+  padding:44px 26px;text-align:center;color:var(--ink-3);font-size:14px;
+  border:1px dashed var(--rule);background:rgba(252,249,242,.5);
+}
+.foot{
+  margin-top:46px;padding-top:14px;border-top:1px solid var(--rule-2);
+  font-family:var(--sans);font-size:11.5px;color:var(--ink-3);display:flex;gap:18px;flex-wrap:wrap;
+}
+.foot a{color:var(--ink-2)}
+
+
+/* ---------- 题卡抽屉 ---------- */
+.drawer{position:fixed;inset:0;z-index:70;pointer-events:none}
+.drawer.on{pointer-events:auto}
+.drawer-mask{position:absolute;inset:0;background:rgba(35,32,25,.34);opacity:0;transition:opacity .25s}
+.drawer.on .drawer-mask{opacity:1}
+.drawer-panel{position:absolute;right:0;top:0;bottom:0;width:min(560px,92vw);background:var(--paper-2);border-left:1px solid var(--rule);box-shadow:-24px 0 60px -40px rgba(34,31,25,.85);transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.7,.3,1);display:flex;flex-direction:column}
+.drawer.on .drawer-panel{transform:none}
+.drawer-head{padding:16px 20px 12px;border-bottom:1px solid var(--rule);display:flex;gap:12px;align-items:flex-start}
+.drawer-head h3{margin:2px 0 0;font-size:17px;letter-spacing:.03em}
+.drawer-kicker{font-family:var(--sans);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.drawer-close{font-family:var(--sans);font-size:12px;border:1px solid var(--rule);background:none;color:var(--ink-2);padding:4px 10px;border-radius:2px;cursor:pointer;flex:none}
+.drawer-close:hover{border-color:var(--ink);color:var(--ink)}
+.drawer-body{padding:16px 20px;overflow:auto;flex:1;font-size:14.5px}
+.drawer-foot{padding:12px 20px;border-top:1px solid var(--rule);display:flex;gap:8px;flex-wrap:wrap}
+.drawer-body h4{font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:var(--ink-3);margin:18px 0 6px;text-transform:uppercase}
+.drawer-body h4:first-child{margin-top:0}
+.qline{border-left:2px solid var(--rule);padding-left:11px;margin:.3em 0;color:var(--ink-2)}
+.qline div{margin:.25em 0}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.tag{font-family:var(--sans);font-size:11px;padding:2px 8px;border:1px solid var(--rule);border-radius:2px;color:var(--ink-2);background:rgba(252,249,242,.8)}
+.tag.warn{border-color:rgba(165,50,42,.45);color:var(--zhu);background:rgba(165,50,42,.06)}
+.tag.ok{border-color:rgba(75,106,77,.45);color:var(--lv);background:rgba(75,106,77,.07)}
+details.sum{border:1px solid var(--rule-2);padding:6px 10px;margin:.4em 0;background:rgba(252,249,242,.6)}
+details.sum summary{font-family:var(--sans);font-size:12px;color:var(--ink-2);cursor:pointer}
+
+/* ---------- 视图切换 ---------- */
+.vtabs{display:flex;gap:6px}
+.vtab{font-family:var(--sans);font-size:12px;padding:4px 12px;border:1px solid rgba(244,239,227,.3);background:transparent;color:#c9bfa6;border-radius:2px;cursor:pointer}
+.vtab.on{background:var(--huang);border-color:var(--huang);color:#2a2417;font-weight:600}
+.qbtn{font-family:var(--sans);font-size:12.5px;padding:6px 13px;border:1px solid var(--ink);background:var(--ink);color:#f4efe3;border-radius:2px;cursor:pointer}
+.qbtn.ghost{background:none;color:var(--ink-2);border-color:var(--rule)}
+.qbtn:hover{border-color:var(--zhu);color:#f4efe3;background:var(--zhu)}
+.card.collapsed .rule,.card.collapsed .f:not(.f-signal),.card.collapsed .quote,.card.collapsed .srcs,.card.collapsed table.tb{display:none}
+.card h4[data-toggle]{cursor:pointer}
+body.qbank .kb-only{display:none}
+body.qbank .qbank-only{display:block}
+.qbank-only{display:none}
+.qmeta-row{font-family:var(--sans);font-size:11.5px;color:var(--ink-3);margin:.2em 0 .6em}
+.src-badge{font-family:var(--sans);font-size:11px;padding:1px 7px;border-radius:2px;border:1px solid var(--rule);color:var(--ink-2);background:rgba(252,249,242,.8)}
+.src-badge.warn{border-color:rgba(165,50,42,.5);color:var(--zhu);background:rgba(165,50,42,.07)}
+.src-badge.ok{border-color:rgba(75,106,77,.5);color:var(--lv);background:rgba(75,106,77,.08)}
+@media (max-width:700px){
+  .hd{padding:10px 14px;gap:9px;flex-wrap:wrap}
+  .brand h1{font-size:16px;letter-spacing:.08em}
+  .brand .sub{display:none}
+  .hd-right{font-size:11px;gap:8px;flex-wrap:wrap;min-width:0}
+  .hd-right span:last-child{display:none}
+  .hd-right > span{display:none}
+  .vtabs{flex:0 0 auto}
+  .vtab{font-size:11.5px;padding:4px 9px;white-space:nowrap}
+  .search{flex:1 1 100%;max-width:none;order:9}
+  .wrap{padding:14px 14px 60px}
+  .doc-head h2{font-size:19px}
+  .card{padding:16px 15px 13px}
+  .wrap, main, aside{min-width:0;max-width:100%}
+  aside{overflow:hidden}
+  .vol, .tabs{display:flex;flex-wrap:wrap;gap:5px}
+  .vchip, .tab{max-width:100%;white-space:normal;word-break:break-word}
+  .qmeta-row .src-badge{white-space:normal}
+  .drawer-panel{width:100%}
+  .qcard .card-h h4{font-size:14px}
+}
+@media (max-width:1080px){
+  .wrap{grid-template-columns:1fr;gap:18px}
+  aside{position:static;max-height:none;border-bottom:1px solid var(--rule);padding-bottom:14px}
+  .doc-head h2{font-size:21px}
+}
+.side-toggle{
+  display:none;
+  width:100%;align-items:center;justify-content:space-between;
+  font-family:var(--sans);font-size:11px;letter-spacing:.16em;color:var(--ink-2);
+  background:none;border:1px solid var(--rule);border-radius:2px;
+  padding:7px 11px;cursor:pointer;margin-bottom:12px;
+}
+.side-toggle::after{content:"▾";transition:.2s}
+@media (max-width:700px){
+  .side-toggle{display:flex}
+  aside .side-body{display:none}
+  aside.open .side-body{display:block}
+  aside.open .side-toggle::after{transform:rotate(180deg)}
+}
+@media print{
+  header,aside{display:none}
+  .wrap{grid-template-columns:1fr}
+  .card{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand">
+      <h1>知识库卡片</h1>
+      <span class="sub">Study · 卷次是属性 · 模块是主轴</span>
+    </div>
+    <div class="search">
+      <span class="ico">⌕</span>
+      <input id="q" type="search" autocomplete="off" placeholder="搜索卡片：标题 / 适用信号 / 操作步骤 / 例题…" />
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="hd-right">
+      <div class="vtabs">
+        <button class="vtab on" data-view="kb">知识库卡片</button>
+        <button class="vtab" data-view="qbank">题库题目</button>
+      </div>
+      <span>共 <b id="total">0</b> 张卡片 · <b id="subs">0</b> 个学科</span>
+      <span><kbd>/</kbd> 搜索 · <kbd>Esc</kbd> 清空</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside id="side">
+    <button class="side-toggle" id="side-toggle">筛选 / 导航</button>
+    <div class="side-body">
+    <div class="side-h">学科</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="kb-only">
+      <div class="side-h">卡片类型</div>
+      <div class="vol" id="kinds"></div>
+      <div class="side-h">知识模块</div>
+      <div id="mods"></div>
+    </div>
+    <div class="qbank-only">
+      <div class="side-h">题型</div>
+      <div class="vol" id="qtypes"></div>
+    </div>
+    <div class="side-h">来源卷次</div>
+    <div class="vol" id="vols"></div>
+    </div>
+  </aside>
+  <main>
+    <div class="doc-head">
+      <h2 id="doctitle">—</h2>
+      <button class="qbtn ghost" id="collapse-btn">折叠全部</button>
+      <div class="meta" id="docmeta"></div>
+    </div>
+    <div id="intro"></div>
+    <div id="content"></div>
+    <div class="foot" id="foot"></div>
+  </main>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-mask" data-close="1"></div>
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <div style="flex:1;min-width:0">
+        <div class="drawer-kicker" id="dKicker"></div>
+        <h3 id="dTitle"></h3>
+        <div class="tagrow" id="dTags"></div>
+      </div>
+      <button class="drawer-close" data-close="1">关闭 ✕</button>
+    </div>
+    <div class="drawer-body" id="dBody"></div>
+    <div class="drawer-foot" id="dFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script id="kbdata" type="application/json">__KB_DATA__</script>
+<script>
+(function(){
+  var KB = null;
+  var ROOT = '';
+  var SUBJ_ORDER = ['语文','数学','物理','化学','地理'];
+  var cards = [];
+  var cardIndex = new WeakMap();
+  var passSet = Object.create(null);
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function txt(s){ return String(s == null ? '' : s); }
+
+  function buildCards(){
+  cards = [];
+  KB.files.forEach(function(f){
+    f.chapters.forEach(function(ch){
+      ch.blocks.forEach(function(b){
+        if(b.type !== 'entry') return;
+        var e = b.entry;
+        cards.push({
+          id: cards.length,
+          entry: e, file: f, chapter: ch,
+          subject: f.subject, kind: f.kind, path: f.path, fileKey: f.path,
+          module: ch.name, title: e.title,
+          fields: e.fields || [], notes: e.notes || [], examples: e.examples || [],
+          subheads: e.subheads || [], tables: e.tables || [],
+          refs: e.refs || [], qlinks: e.qlinks || [],
+          intro: f.intro || [], fileTitle: f.title || ''
+        });
+      });
+    });
+  });
+
+  cardIndex = new WeakMap();
+  passSet = {};
+  cards.forEach(function(c){
+    cardIndex.set(c.entry, c);
+    var parts = [c.title, c.module, c.kind, c.subject];
+    c.fields.forEach(function(f){
+      parts.push(f.label);
+      (f.items || []).forEach(function(it){
+        parts.push(it.text);
+        (it.children || []).forEach(function(x){ parts.push(x.text); });
+      });
+    });
+    (c.notes || []).forEach(function(n){ parts.push(n); });
+    c.plain = parts.join(' ').toLowerCase();
+  });
+  }
+
+  var TEXMAP = {
+    alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',zeta:'ζ',eta:'η',
+    theta:'θ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',
+    rho:'ρ',sigma:'σ',tau:'τ',phi:'φ',chi:'χ',psi:'ψ',omega:'ω',
+    Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',
+    Phi:'Φ',Psi:'Ψ',Omega:'Ω',
+    times:'×',div:'÷',cdot:'·',pm:'±',mp:'∓',leq:'≤',le:'≤',geq:'≥',
+    ge:'≥',neq:'≠',approx:'≈',equiv:'≡',sim:'~',propto:'∝',
+    rightarrow:'→',leftarrow:'←',Rightarrow:'⇒',Leftarrow:'⇐',
+    to:'→',angle:'∠',perp:'⊥',parallel:'∥',circ:'∘',star:'⋆',
+    in:'∈',notin:'∉',subset:'⊂',supset:'⊃',cup:'∪',cap:'∩',
+    emptyset:'∅',infty:'∞',partial:'∂',nabla:'∇',sum:'∑',prod:'∏',
+    int:'∫',forall:'∀',exists:'∃',neg:'¬',land:'∧',lor:'∨',
+    degree:'°',prime:'′',ldots:'…',cdots:'⋯',dots:'…',
+    ldots:'…',quad:'&nbsp;&nbsp;',qquad:'&nbsp;&nbsp;&nbsp;&nbsp;',
+    space:'&nbsp;',colon:':',';':'&nbsp;','\\':'&nbsp;'
+  };
+
+  function tex(t){
+    var out = esc(t);
+    for(var i=0;i<3;i++){
+      out = out.replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,
+        '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
+    }
+    out = out.replace(/\\sqrt\{([^{}]*)\}/g,'√($1)');
+    out = out.replace(/\\vec\{([^{}]*)\}/g,'\u0003$1');
+    out = out.replace(/\\vec\s*([A-Za-zα-ω])/g,'\u0003$1');
+    out = out.replace(/\\hat\{([^{}]*)\}/g,'\u0005$1');
+    out = out.replace(/\\bar\{([^{}]*)\}/g,'\u0006$1');
+    out = out.replace(/\\mathrm\{([^{}]*)\}/g,'$1');
+    out = out.replace(/\\text\{([^{}]*)\}/g,'$1');
+    out = out.replace(/\\left|\\right/g,'');
+    out = out.replace(/\\\\/g,' ');
+    out = out.replace(/\\([a-zA-Z]+)(?![a-zA-Z])/g, function(m,k){
+      return TEXMAP[k] !== undefined ? TEXMAP[k] : k;
+    });
+    out = out.replace(/\u0003([A-Za-zα-ω])/g,'<span class="vec">$1</span>');
+    out = out.replace(/\u0005([^{}]*)/g,'<span class="hat">$1</span>');
+    out = out.replace(/\u0006([^{}]*)/g,'<span class="bar">$1</span>');
+    out = out.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>');
+    out = out.replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');
+    out = out.replace(/\^(\w)/g,'<sup>$1</sup>');
+    out = out.replace(/_(\w)/g,'<sub>$1</sub>');
+    return out;
+  }
+  function mathify(s){
+    s = s.replace(/\$\$([\s\S]+?)\$\$/g, function(m,b){ return '<span class="tex">'+tex(b)+'</span>'; });
+    s = s.replace(/\$([^$]+?)\$/g, function(m,b){ return '<span class="tex">'+tex(b)+'</span>'; });
+    return s;
+  }
+
+  function inline(s){
+    s = esc(s);
+    s = s.replace(/&lt;br\s*\/?&gt;/gi,'<br>');
+    s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, function(m,t,l){
+      var label = l || String(t).split('/').pop().replace(/\.md$/,'');
+      return '<span class="qchip" data-path="'+esc(t)+'" title="'+esc(t)+'">'+esc(label)+'</span>';
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    s = s.replace(/==([^=]+)==/g,'<mark>$1</mark>');
+    s = s.replace(/`([^`]+)`/g,'<code>$1</code>');
+    s = s.replace(/《([^》]+)》/g, function(m,p1){
+      return '<span class="qchip" data-cardref="'+esc(p1)+'">《'+esc(p1)+'》</span>';
+    });
+    s = mathify(s);
+    return s;
+  }
+
+  function hl(s, tokens){
+    if(!tokens || !tokens.length) return s;
+    tokens.forEach(function(t){
+      if(!t) return;
+      s = s.split(t).join('\u0001'+t+'\u0002');
+    });
+    return s;
+  }
+  function unhl(s){
+    return s.replace(/\u0001/g,'<mark class="hit">').replace(/\u0002/g,'</mark>');
+  }
+
+  function itemsHTML(items, tokens, examples){
+    items = items || [];
+    if(!items.length) return '';
+    var ordered = items.some(function(i){ return !!i.n; });
+    var out = ordered ? '<ol class="steps">' : '<ul class="plain">';
+    var chips = [];
+    items.forEach(function(it){
+      var body = it.text;
+      if(examples && examples.length){
+        examples.forEach(function(ex){
+          if(!ex.paths || !ex.paths.length) return;
+          if(body.indexOf(ex.text) < 0) return;
+          var chip = ex.paths.map(function(p){
+            var q = QINDEX[p];
+            var lab = q ? ('第 ' + q.qno + ' 题') : '题目';
+            return '<span class="qchip" data-qpath="'+esc(p)+'">'+esc(lab)+'</span>';
+          }).join('');
+          var ph = '\u0004'+(chips.length)+'\u0004';
+          chips.push(chip);
+          body = body.split(ex.text).join(ph);
+        });
+      }
+      var rendered = unhl(inline(hl(body, tokens)));
+      chips.forEach(function(ch, ci){
+        rendered = rendered.split('\u0004'+ci+'\u0004').join(ch);
+      });
+      out += '<li>'+rendered;
+      var kids = it.children || [];
+      if(kids.length){
+        out += '<ul class="sub">' + kids.map(function(k){
+          var g = k.children || [];
+          var s = '<li>'+unhl(inline(hl(k.text, tokens)));
+          if(g.length){
+            s += '<ul class="sub">' + g.map(function(x){
+              return '<li>'+unhl(inline(hl(x.text, tokens)))+'</li>';
+            }).join('') + '</ul>';
+          }
+          return s+'</li>';
+        }).join('') + '</ul>';
+      }
+      out += '</li>';
+    });
+    return out + (ordered ? '</ol>' : '</ul>');
+  }
+
+  function tableHTML(t, tokens){
+    var out = '<table class="tb"><thead><tr>' + (t.header||[]).map(function(h){
+      return '<th>'+esc(h)+'</th>';
+    }).join('') + '</tr></thead><tbody>';
+    (t.rows||[]).forEach(function(r){
+      out += '<tr>' + r.map(function(cell){
+        return '<td>'+unhl(inline(hl(cell, tokens)))+'</td>';
+      }).join('') + '</tr>';
+    });
+    return out+'</tbody></table>';
+  }
+
+  function badge(c){
+    var cls = 'er';
+    if(c.kind === '答题技巧卡') cls = 'tk';
+    else if(c.kind === '规律库') cls = 'gl';
+    else if(c.kind === '字词积累') cls = 'wd';
+    return '<span class="badge '+cls+'">'+esc(c.kind)+'</span>';
+  }
+  function splitTitle(title){
+    var m = String(title).match(/^([^·]{2,8})·\s*(.*)$/);
+    if(m && m[1].indexOf(' ') < 0) return [m[1], m[2]];
+    return ['', title];
+  }
+
+  function cardHTML(c, tokens, idx){
+    var sp = splitTitle(c.title);
+    var out = '<article class="card" id="card-'+c.id+'" style="animation-delay:'+Math.min(idx*22,500)+'ms">';
+    out += '<div class="card-h"><h4>' + (sp[0] ? '<span class="pre">'+esc(sp[0])+' · </span>' : '') + unhl(inline(hl(sp[1], tokens))) + '</h4>' + badge(c) + '</div>';
+    out += '<div class="rule"></div>';
+    if(c.notes.length){
+      out += '<div class="quote">' + c.notes.map(function(n){
+        return '<div>'+unhl(inline(hl(n, tokens)))+'</div>';
+      }).join('') + '</div>';
+    }
+    (c.subheads||[]).forEach(function(s){
+      out += '<div class="f-label">'+esc(s)+'</div>';
+    });
+    (c.fields||[]).forEach(function(f){
+      var cls = 'f-plain';
+      var lab = f.label || '';
+      if(lab.indexOf('适用信号') >= 0) cls = 'f-signal';
+      else if(lab.indexOf('常见坑') >= 0) cls = 'f-pit';
+      if(lab.indexOf('相关例题') >= 0) cls = 'f-example';
+      var label = lab, hint = '';
+      var m = lab.match(/^(.*?)[（](.*?)[）]$/);
+      if(m){ label = m[1]; hint = m[2]; }
+      out += '<div class="f '+cls+'"><div class="f-label">'+unhl(inline(hl(label, tokens))) +
+             (hint ? ' <span class="hint">'+esc(hint)+'</span>' : '') + '</div>';
+      out += '<div class="f-body">'+itemsHTML(f.items, tokens,
+               (c.examples||[]).filter(function(ex){ return ex.text && f.items.some(function(it){ return it.text.indexOf(ex.text) >= 0; }); }))+'</div></div>';
+    });
+    (c.tables||[]).forEach(function(t){
+      out += tableHTML(t, tokens);
+    });
+    if((c.refs||[]).length){
+      out += '<div class="f-label">来源 / 出现</div><div class="srcs">' +
+        c.refs.map(function(v){
+          return '<span class="vtag" data-vol="'+esc(v)+'">'+esc(v)+'</span>';
+        }).join('') + '</div>';
+    }
+    return out+'</article>';
+  }
+
+  var state = { view:'kb', subject: null, kind: null, module: null, vol: null, qtype: null, q: '' };
+  var $ = function(id){ return document.getElementById(id); };
+  var QLIST = [];      // 题库卡片（扁平表）
+  var QINDEX = Object.create(null);   // path -> 题卡（无原型，避免 constructor 等键冲突）
+  function buildQuestions(){
+    QLIST = [];
+    QINDEX = Object.create(null);
+    var Q = KB.questions || {};
+    Object.keys(Q).forEach(function(p){
+      var q = Q[p];
+      q.plain = [q.subject, q.volume, q.qno, q.qtype, (q.points||[]).join(' '),
+                 q.answer_source, q.read_status,
+                 Object.keys(q.sections||{}).map(function(k){
+                   return (q.sections[k]||[]).join(' ');
+                 }).join(' ')].join(' ').toLowerCase();
+      QLIST.push(q);
+      QINDEX[p] = q;
+    });
+    QLIST.sort(function(a,b){
+      var ia = SUBJ_ORDER.indexOf(a.subject), ib = SUBJ_ORDER.indexOf(b.subject);
+      if(ia < 0) ia = 99; if(ib < 0) ib = 99;
+      return ia - ib || a.volume.localeCompare(b.volume) || a.qno.localeCompare(b.qno, undefined, {numeric:true});
+    });
+  }
+  function qtypeHead(s){
+    var m = String(s||'').match(/^[^\s+＋（(、,，]+/);
+    return m ? m[0] : (s ? s : '未分类');
+  }
+
+  function subjectList(){
+    var seen = Object.create(null), out = [];
+    cards.forEach(function(c){ if(!seen[c.subject]){ seen[c.subject]=1; out.push(c.subject); } });
+    (KB.empty_subjects || []).forEach(function(s){ if(!seen[s]){ seen[s]=1; out.push(s); } });
+    out.sort(function(a,b){
+      var ia = SUBJ_ORDER.indexOf(a), ib = SUBJ_ORDER.indexOf(b);
+      if(ia < 0) ia = 99; if(ib < 0) ib = 99;
+      return ia - ib || a.localeCompare(b);
+    });
+    return out;
+  }
+
+  function kindsOf(sub){
+    var out = [];
+    cards.forEach(function(c){ if(c.subject===sub && out.indexOf(c.kind)<0) out.push(c.kind); });
+    return out;
+  }
+
+  function matchVol(c, vol){
+    if((c.refs||[]).indexOf(vol) >= 0) return true;
+    return (c.qlinks||[]).some(function(q){ return q.volume === vol; });
+  }
+
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+  }
+
+  function copyText(txtv){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txtv; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* ---------- 题卡：段落渲染 ---------- */
+  function mdLines(lines, tokens){
+    var out = '';
+    (lines||[]).forEach(function(l){
+      var s = String(l==null?'':l);
+      if(!s.trim()) return;
+      if(s.charAt(0) === '>'){
+        out += '<div class="qline"><div>'+unhl(inline(hl(s.replace(/^>\s?/,''), tokens)))+'</div></div>';
+        return;
+      }
+      if(/^\s*[-*]\s+/.test(s)){
+        out += '<ul class="plain"><li>'+unhl(inline(hl(s.replace(/^\s*[-*]\s+/,''), tokens)))+'</li></ul>';
+        return;
+      }
+      out += '<div class="qline"><div>'+unhl(inline(hl(s, tokens)))+'</div></div>';
+    });
+    return out;
+  }
+  function srcTag(q){
+    var a = q.answer_source || '';
+    if(!a) return '';
+    if(a.indexOf('标准答案') === 0) return '<span class="src-badge ok">答案来源：'+esc(a)+'</span>';
+    return '<span class="src-badge warn">答案来源：'+esc(a)+'</span>';
+  }
+  function readTag(q){
+    var r = q.read_status || '';
+    if(!r) return '';
+    if(r.indexOf('存疑') >= 0 || r.indexOf('辨认不清') >= 0)
+      return '<span class="src-badge warn">识读：'+esc(r)+'</span>';
+    return '<span class="src-badge">识读：'+esc(r)+'</span>';
+  }
+  function qTags(q){
+    var t = srcTag(q) + readTag(q);
+    if(q.qtype) t += '<span class="src-badge">'+esc(q.qtype)+'</span>';
+    (q.points||[]).forEach(function(p){ t += '<span class="src-badge">'+esc(p)+'</span>'; });
+    return t;
+  }
+
+  /* ---------- 抽屉：题卡详情 ---------- */
+  function openQuestion(path){
+    var q = QINDEX[path];
+    if(!q) return;
+    var d = $('drawer');
+    $('dKicker').textContent = q.subject + ' · ' + q.volume + ' · 第 ' + q.qno + ' 题';
+    $('dTitle').textContent = q.qtype || ('第 ' + q.qno + ' 题');
+    $('dTags').innerHTML = qTags(q);
+    var body = '';
+    ['题干','答案','考点','作答与批改','所属情景'].forEach(function(k){
+      var lines = (q.sections||{})[k];
+      if(!lines || !lines.length) return;
+      body += '<h4>'+esc(k)+'</h4>'+mdLines(lines, []);
+    });
+    var dest = (q.sections||{})['去处'];
+    if(dest && dest.length){
+      body += '<h4>去处</h4><div class="qline">'+
+        dest.map(function(l){ return '<div>'+unhl(inline(String(l)))+'</div>'; }).join('')+'</div>';
+    }
+    if(!body) body = '<div class="empty">这张题卡没有可显示的正文段落。</div>';
+    $('dBody').innerHTML = body;
+    $('dFoot').innerHTML =
+      '<button class="qbtn ghost" data-obs="'+esc(path)+'">在 Obsidian 打开</button>' +
+      '<button class="qbtn ghost" data-copy="'+esc(path)+'">复制路径</button>';
+    d.classList.add('on');
+    d.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDrawer(){
+    var d = $('drawer');
+    d.classList.remove('on');
+    d.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+
+  /* ---------- 题库视图 ---------- */
+  function renderQBank(){
+    var subs = [];
+    var seen = Object.create(null);
+    QLIST.forEach(function(q){ if(!seen[q.subject]){ seen[q.subject]=1; subs.push(q.subject); } });
+    subs.sort(function(a,b){
+      var ia = SUBJ_ORDER.indexOf(a), ib = SUBJ_ORDER.indexOf(b);
+      if(ia < 0) ia = 99; if(ib < 0) ib = 99;
+      return ia - ib || a.localeCompare(b);
+    });
+    if(state.subject == null || subs.indexOf(state.subject) < 0) state.subject = subs[0] || null;
+
+    var q = state.q.trim().toLowerCase();
+    var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
+    var pool = QLIST.filter(function(x){
+      if(x.subject !== state.subject) return false;
+      if(state.qtype && qtypeHead(x.qtype) !== state.qtype) return false;
+      if(state.vol && x.volume !== state.vol) return false;
+      for(var i=0;i<tokens.length;i++){ if(x.plain.indexOf(tokens[i]) < 0) return false; }
+      return true;
+    });
+
+    $('tabs').innerHTML = subs.map(function(s){
+      var n = QLIST.filter(function(x){ return x.subject===s; }).length;
+      return '<button class="tab'+(s===state.subject?' on':'')+'" data-sub="'+esc(s)+'">'+esc(s) +
+             (n ? '<small>'+n+'</small>' : '')+'</button>';
+    }).join('');
+
+    var types = [], tseen = Object.create(null);
+    QLIST.filter(function(x){ return x.subject===state.subject; }).forEach(function(x){
+      var h = qtypeHead(x.qtype);
+      if(!tseen[h]){ tseen[h]=1; types.push(h); }
+    });
+    types.sort();
+    $('qtypes').innerHTML = ['<button class="vchip'+(state.qtype?'':' on')+'" data-qtype="">全部</button>']
+      .concat(types.map(function(t){
+        var n = QLIST.filter(function(x){ return x.subject===state.subject && qtypeHead(x.qtype)===t; }).length;
+        return '<button class="vchip'+(state.qtype===t?' on':'')+'" data-qtype="'+esc(t)+'">'+esc(t)+' '+n+'</button>';
+      })).join('');
+
+    var vols = [], vseen = Object.create(null);
+    QLIST.filter(function(x){ return x.subject===state.subject; }).forEach(function(x){
+      if(!vseen[x.volume]){ vseen[x.volume]=1; vols.push(x.volume); }
+    });
+    vols.sort();
+    $('vols').innerHTML = vols.map(function(v){
+      var n = QLIST.filter(function(x){ return x.subject===state.subject && x.volume===v &&
+        (!state.qtype || qtypeHead(x.qtype)===state.qtype); }).length;
+      return '<button class="vchip'+(state.vol===v?' on':'')+'" data-vol="'+esc(v)+'">'+esc(v)+' '+n+'</button>';
+    }).join('');
+
+    $('doctitle').textContent = state.subject + ' · 题库题目';
+    var totalSub = QLIST.filter(function(x){ return x.subject===state.subject; }).length;
+    $('docmeta').innerHTML = pool.length + ' / ' + totalSub + ' 道题<br />生成于 ' + esc(KB.generated || '');
+    $('intro').innerHTML = '';
+    $('cnt').textContent = pool.length + ' 题';
+
+    var groups = [], gidx = Object.create(null);
+    pool.forEach(function(x){
+      if(gidx[x.volume] === undefined){ gidx[x.volume]=groups.length; groups.push({vol:x.volume, items:[]}); }
+      groups[gidx[x.volume]].items.push(x);
+    });
+
+    var html = groups.map(function(g){
+      var out = '<section class="chapter"><h3>'+esc(g.vol)+'</h3><div class="cnt">'+g.items.length+' 道题</div>';
+      g.items.forEach(function(x, i){
+        var stem = ((x.sections||{})['题干']||[]).filter(function(l){ return String(l).trim(); })[0] || '';
+        stem = String(stem).replace(/^>\s?/,'');
+        out += '<article class="card qcard" id="q-'+esc(x.path)+'" data-qpath="'+esc(x.path)+'" style="animation-delay:'+Math.min(i*16,400)+'ms">' +
+          '<div class="card-h"><h4><span class="pre">第 '+esc(x.qno)+' 题 · </span>'+esc(x.qtype||'未标题型')+'</h4>' +
+          '<span class="badge gl">'+esc(x.subject)+'</span></div>' +
+          '<div class="rule"></div>' +
+          '<div class="qmeta-row">'+qTags(x)+'</div>' +
+          '<div class="quote"><div>'+unhl(inline(stem.length>160 ? stem.slice(0,160)+'…' : stem))+'</div></div>' +
+          '</article>';
+      });
+      return out + '</section>';
+    }).join('');
+
+    $('content').innerHTML = html || '<div class="empty">这个学科下没有匹配的题目。</div>';
+    $('foot').innerHTML = footHTML();
+  }
+
+  function render(){
+    if(state.view === 'qbank'){ renderQBank(); return; }
+    var subs = subjectList();
+    if(state.subject == null || subs.indexOf(state.subject) < 0) state.subject = subs[0] || null;
+
+    var kinds = state.subject ? kindsOf(state.subject) : [];
+    if(state.kind && kinds.indexOf(state.kind) < 0) state.kind = null;
+    var kindSeen = Object.create(null);
+
+    var q = state.q.trim().toLowerCase();
+    var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
+    var pass = cards.filter(function(c){
+      if(c.subject !== state.subject) return false;
+      if(state.kind && c.kind !== state.kind) return false;
+      if(state.vol && !matchVol(c, state.vol)) return false;
+      for(var i=0;i<tokens.length;i++){ if(c.plain.indexOf(tokens[i]) < 0) return false; }
+      return true;
+    });
+    passSet = Object.create(null);
+    pass.forEach(function(c){ passSet[c.id] = true; });
+
+    $('tabs').innerHTML = subs.map(function(s){
+      var n = cards.filter(function(c){ return c.subject===s; }).length;
+      return '<button class="tab'+(s===state.subject?' on':'')+'" data-sub="'+esc(s)+'">'+esc(s) +
+             (n ? '<small>'+n+'</small>' : '')+'</button>';
+    }).join('');
+
+    $('kinds').innerHTML = ['<button class="vchip'+(state.kind?'':' on')+'" data-kind="">全部</button>']
+      .concat(kinds.map(function(k){
+        var n = cards.filter(function(c){ return c.subject===state.subject && c.kind===k; }).length;
+        return '<button class="vchip'+(state.kind===k?' on':'')+'" data-kind="'+esc(k)+'">'+esc(k)+' '+n+'</button>';
+      })).join('');
+
+    var modMap = Object.create(null), order = [];
+    cards.forEach(function(c){
+      if(c.subject !== state.subject) return;
+      if(state.kind && c.kind !== state.kind) return;
+      if(c.kind === '索引') return;
+      var key = c.module + '||' + c.kind;
+      if(modMap[key] === undefined){ modMap[key] = { name: c.module, kind: c.kind, n: 0, hit: 0 }; order.push(key); }
+      modMap[key].n++;
+    });
+    pass.forEach(function(c){
+      var key = c.module + '||' + c.kind;
+      if(modMap[key]) modMap[key].hit++;
+    });
+    $('mods').innerHTML = order.map(function(k){
+      var m = modMap[k];
+      return '<button class="mod'+(m.hit?'':' empty')+'" data-mod="'+esc(m.name)+'" data-modkind="'+esc(m.kind)+'">' +
+             esc(m.name) + '<span class="n">'+(m.hit || m.n)+'</span></button>';
+    }).join('');
+
+    $('mods').innerHTML += '<button class="mod" data-sec="sec-index">目录 / 反向索引</button>';
+
+    var volMap = Object.create(null), volOrder = [], volSeen = Object.create(null);
+    cards.forEach(function(c){
+      if(c.subject !== state.subject) return;
+      if(state.kind && c.kind !== state.kind) return;
+      (c.refs||[]).forEach(function(v){
+        if(volSeen[v] === undefined){ volSeen[v]=1; volMap[v]=0; volOrder.push(v); }
+      });
+      (c.qlinks||[]).forEach(function(q){
+        if(q.volume && volSeen[q.volume] === undefined){ volSeen[q.volume]=1; volMap[q.volume]=0; volOrder.push(q.volume); }
+      });
+    });
+    pass.forEach(function(c){
+      (c.refs||[]).forEach(function(v){ if(volMap[v]!=null) volMap[v]++; });
+      (c.qlinks||[]).forEach(function(q){
+        if(q.volume && volMap[q.volume]!=null && (c.refs||[]).indexOf(q.volume)<0) volMap[q.volume]++;
+      });
+    });
+    volOrder.sort();
+    $('vols').innerHTML = volOrder.map(function(v){
+      return '<button class="vchip'+(state.vol===v?' on':'')+'" data-vol="'+esc(v)+'">'+esc(v)+' '+volMap[v]+'</button>';
+    }).join('');
+
+    var docTitle = state.subject + (state.kind ? ' · ' + state.kind : ' · 全部知识库');
+    $('doctitle').textContent = docTitle;
+    $('docmeta').innerHTML = pass.length + ' / ' + cards.filter(function(c){ return c.subject===state.subject; }).length +
+      ' 张卡片<br />生成于 ' + esc(KB.generated || '');
+
+    var introHtml = '';
+    if(!q && !state.vol && !state.kind){
+      var intro = '';
+      cards.forEach(function(c){
+        if(c.subject===state.subject && !intro && c.intro && c.intro.length) intro = c.intro;
+      });
+      if(intro){
+        introHtml = '<div class="intro">' + intro.map(function(l){ return '<div>'+inline(l)+'</div>'; }).join('') + '</div>';
+      }
+    }
+    $('intro').innerHTML = introHtml;
+
+    $('cnt').textContent = pass.length + ' 条';
+
+    var groups = [], gidx = Object.create(null);
+    pass.forEach(function(c){
+      if(c.kind === '索引') return;
+      var key = c.module + '||' + c.kind;
+      if(gidx[key] === undefined){ gidx[key]=groups.length; groups.push({ name:c.module, kind:c.kind, items:[] }); }
+      groups[gidx[key]].items.push(c);
+    });
+
+    function renderGroups(gs){
+      return gs.map(function(g){
+        var out = '<section class="chapter" data-ch="'+esc(g.name+'||'+g.kind)+'"><h3>'+esc(g.name)+'</h3>' +
+          '<div class="cnt">'+g.items.length+' 张卡片 · '+esc(g.kind)+'</div>';
+        g.items.forEach(function(c,i){ out += cardHTML(c, tokens, i); });
+        return out+'</section>';
+      }).join('');
+    }
+    var html = '';
+    KB.files.forEach(function(f){
+      if(f.subject !== state.subject) return;
+      if(state.kind && f.kind !== state.kind) return;
+      f.chapters.forEach(function(ch){
+        var chHtml = '', chCount = 0;
+        ch.blocks.forEach(function(blk){
+          if(blk.type === 'entry'){
+            var c = cardIndex.get(blk.entry);
+            if(!c || !passSet[c.id]) return;
+            chHtml += cardHTML(c, tokens, chCount); chCount++;
+            return;
+          }
+          if(blk.type === 'table'){
+            var rows = (blk.rows||[]).filter(function(r){
+              if(!tokens.length) return true;
+              var line = r.join(' ').toLowerCase();
+              return tokens.every(function(t){ return line.indexOf(t) >= 0; });
+            });
+            if(!rows.length) return;
+            chHtml += tableHTML({ header: blk.header, rows: rows }, tokens); chCount++;
+            return;
+          }
+          if(blk.type === 'list'){
+            chHtml += '<ul class="plain">' + (blk.items||[]).map(function(it){
+              return '<li>'+unhl(inline(hl(it.text, tokens)))+'</li>';
+            }).join('') + '</ul>';
+            return;
+          }
+          if(blk.type === 'text'){
+            chHtml += '<div class="quote">' + (blk.lines||[]).map(function(l){
+              return '<div>'+unhl(inline(hl(l, tokens)))+'</div>';
+            }).join('') + '</div>';
+            return;
+          }
+          if(blk.type === 'subhead'){
+            chHtml += '<div class="f-label">'+esc(blk.text)+'</div>';
+            return;
+          }
+        });
+        if(!chHtml) return;
+        var isIdx = (f.kind === '索引');
+        html += '<section class="chapter"' + (isIdx ? ' id="sec-index"' : ' data-ch="'+esc(ch.name+'||'+f.kind)+'"') + '>' +
+          '<h3>' + (isIdx ? '目录与反向索引' : esc(ch.name)) + '</h3>' +
+          '<div class="cnt">' + chCount + ' 项 · ' + esc(f.kind) + '</div>' + chHtml + '</section>';
+      });
+    });
+    $('content').innerHTML = html || '<div class="empty">没有匹配的卡片。' +
+      (state.subject === '物理' ? '物理学科的知识库目录目前是空的，尚未建立卡片。' : '换个关键词，或清空筛选条件。') + '</div>';
+
+    $('foot').innerHTML = footHTML();
+  }
+
+  function footHTML(){
+    return '<span>知识库卡片视图 · 数据源：'+esc(KB.root)+'</span>' +
+      '<span>重建：python 知识库\可视化\kb_extract.py &amp;&amp; python 知识库\可视化\build_viewer.py</span>' +
+      '<span>源文件只读，页面不写回知识库</span>';
+  }
+
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    var tab = t.closest ? t.closest('[data-sub]') : null;
+    if(tab){
+      state.subject = tab.getAttribute('data-sub');
+      state.kind = null; state.vol = null;
+      render();
+      return;
+    }
+    var k = t.closest ? t.closest('[data-kind]') : null;
+    if(k){
+      var kv = k.getAttribute('data-kind');
+      state.kind = kv || null;
+      render();
+      return;
+    }
+    var sec = t.closest ? t.closest('[data-sec]') : null;
+    if(sec){
+      var se = document.getElementById(sec.getAttribute('data-sec'));
+      if(se) se.scrollIntoView({ behavior:'smooth', block:'start' });
+      return;
+    }
+    var m = t.closest ? t.closest('[data-mod]') : null;
+    if(m){
+      var key = m.getAttribute('data-mod') + '||' + m.getAttribute('data-modkind');
+      var sec = document.querySelector('[data-ch="' + key.replace(/"/g,'&quot;') + '"]');
+      if(sec){
+        sec.scrollIntoView({ behavior:'smooth', block:'start' });
+        sec.querySelectorAll('.card').forEach(function(c){
+          c.style.boxShadow = '0 0 0 2px rgba(165,50,42,.35), 0 18px 40px -32px rgba(34,31,25,.55)';
+          setTimeout(function(){ c.style.boxShadow = ''; }, 1400);
+        });
+      }
+      return;
+    }
+    var v = t.closest ? t.closest('[data-vol]') : null;
+    if(v){
+      var vv = v.getAttribute('data-vol');
+      state.vol = (state.vol === vv) ? null : vv;
+      render();
+      return;
+    }
+    var qc = t.closest ? t.closest('[data-path]') : null;
+    if(qc){
+      var p = qc.getAttribute('data-path');
+      if(QINDEX[p]){ openQuestion(p); return; }
+      // 题库路径（未收录进题卡集合）也尝试按前缀回退
+      var abs = ROOT + '\\' + p.replace(/\//g,'\\');
+      copyText(abs);
+      toast('路径已复制：' + p);
+      try{ window.location.href = 'obsidian://open?filepath=' + encodeURIComponent(abs); }catch(e){}
+      return;
+    }
+    var qcard = t.closest ? t.closest('[data-qpath]') : null;
+    if(qcard){
+      openQuestion(qcard.getAttribute('data-qpath'));
+      return;
+    }
+    var cl = t.closest ? t.closest('[data-close]') : null;
+    if(cl){ closeDrawer(); return; }
+    var ob = t.closest ? t.closest('[data-obs]') : null;
+    if(ob){
+      var op = ob.getAttribute('data-obs');
+      var oabs = ROOT + '\\' + op.replace(/\//g,'\\');
+      copyText(oabs);
+      toast('路径已复制：' + op);
+      try{ window.location.href = 'obsidian://open?filepath=' + encodeURIComponent(oabs); }catch(e){}
+      return;
+    }
+    var cp = t.closest ? t.closest('[data-copy]') : null;
+    if(cp){
+      var cpp = cp.getAttribute('data-copy');
+      var cabs = ROOT + '\\' + cpp.replace(/\//g,'\\');
+      copyText(cabs);
+      toast('路径已复制：' + cpp);
+      return;
+    }
+    var vt = t.closest ? t.closest('[data-view]') : null;
+    if(vt){
+      state.view = vt.getAttribute('data-view');
+      state.kind = null; state.qtype = null; state.vol = null; state.q = '';
+      document.body.classList.toggle('qbank', state.view === 'qbank');
+      Array.prototype.forEach.call(document.querySelectorAll('.vtab'), function(b){
+        b.classList.toggle('on', b.getAttribute('data-view') === state.view);
+      });
+      qi.value = '';
+      render();
+      return;
+    }
+    var qt = t.closest ? t.closest('[data-qtype]') : null;
+    if(qt){
+      var qv = qt.getAttribute('data-qtype');
+      state.qtype = qv || null;
+      render();
+      return;
+    }
+    var tg = t.closest ? t.closest('[data-toggle-card]') : null;
+    if(tg){
+      var tgc = tg.closest('.card');
+      if(tgc) tgc.classList.toggle('collapsed');
+      return;
+    }
+    var cr = t.closest ? t.closest('[data-cardref]') : null;
+    if(cr){
+      var name = cr.getAttribute('data-cardref');
+      var target = cards.filter(function(c){
+        return c.subject === state.subject && c.title.indexOf(name) >= 0;
+      })[0];
+      if(target){
+        var el = document.getElementById('card-'+target.id);
+        if(el){
+          el.scrollIntoView({ behavior:'smooth', block:'center' });
+          el.style.boxShadow = '0 0 0 2px rgba(165,50,42,.45)';
+          setTimeout(function(){ el.style.boxShadow=''; }, 1500);
+          toast('跳到：' + target.title);
+        }
+      } else {
+        toast('未找到同名卡片：' + name);
+      }
+    }
+  });
+
+  var qi = $('q');
+  qi.addEventListener('input', function(){
+    state.q = qi.value;
+    render();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === '/' && document.activeElement !== qi){
+      e.preventDefault(); qi.focus(); qi.select();
+    }
+    if(e.key === 'Escape'){
+      var dr = $('drawer');
+      if(dr.classList.contains('on')){ closeDrawer(); return; }
+      qi.value=''; state.q=''; state.vol=null;
+      render(); qi.blur();
+    }
+  });
+  $('side-toggle').addEventListener('click', function(){
+    $('side').classList.toggle('open');
+  });
+  $('collapse-btn').addEventListener('click', function(){
+    var cards = document.querySelectorAll('#content .card');
+    var anyOpen = false;
+    cards.forEach(function(c){ if(!c.classList.contains('collapsed')) anyOpen = true; });
+    cards.forEach(function(c){ c.classList.toggle('collapsed', anyOpen); });
+    this.textContent = anyOpen ? '展开全部' : '折叠全部';
+  });
+
+  function initFromUrl(){
+    try{
+      var p = new URLSearchParams(location.search);
+      if(p.get('sub')) state.subject = p.get('sub');
+      if(p.get('kind')) state.kind = p.get('kind');
+      if(p.get('vol')) state.vol = p.get('vol');
+      if(p.get('q')){ state.q = p.get('q'); qi.value = p.get('q'); }
+      if(p.get('qtype')) state.qtype = p.get('qtype');
+      if(p.get('view') === 'qbank'){
+        state.view = 'qbank';
+        document.body.classList.add('qbank');
+        Array.prototype.forEach.call(document.querySelectorAll('.vtab'), function(b){
+          b.classList.toggle('on', b.getAttribute('data-view') === 'qbank');
+        });
+      }
+    }catch(e){}
+  }
+  function boot(){
+    var inlineEl = document.getElementById('kbdata');
+    var inlineTxt = inlineEl ? inlineEl.textContent : '';
+    var start = function(data){
+      KB = data;
+      ROOT = KB.root || '';
+      buildCards();
+      buildQuestions();
+      initFromUrl();
+      $('total').textContent = cards.length;
+      $('subs').textContent = subjectList().length;
+      render();
+      if(location.hash && location.hash.indexOf('#card-') === 0){
+        var deep = document.getElementById(location.hash.slice(1));
+        if(deep) deep.scrollIntoView();
+      }
+      if(location.hash && (location.hash.indexOf('#q=') === 0 || location.hash.indexOf('#q-') === 0)){
+        var dq = QINDEX[decodeURIComponent(location.hash.slice(3))];
+        if(dq) openQuestion(dq.path);
+      }
+    };
+    if(inlineTxt && inlineTxt.trim().length > 2 && inlineTxt.charAt(0) === '{'){
+      try{ start(JSON.parse(inlineTxt)); return; }catch(e){}
+    }
+    // 站点形态：运行时读取同目录的 kb-data.json
+    fetch('kb-data.json', {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(start)
+      .catch(function(e){
+        $('content').innerHTML = '<div class="empty">读取 kb-data.json 失败：'+esc(e.message) +
+          '<br />若在本地直接双击打开，请改用 kb-viewer.html（数据内嵌的单文件版）。</div>';
+      });
+  }
+  boot();
+})();
+</script>
+<!--CHUNK_C-->
+
+</body>
+</html>
