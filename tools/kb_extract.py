@@ -21,6 +21,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
+# 脱敏规则只有一处来源：sync_publish.py。公开构建时先对源 md 跑同一套脱敏再解析，
+# 这样即使 content/ 漏了，产物里也不可能出现个人痕迹。
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sync_publish  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(__file__).resolve().parent
 STRIP_ANSWERS = False
@@ -106,9 +111,17 @@ def build_tree(rows):
     return root
 
 
-def parse_question_file(path, subject):
+def clean_value(v):
+    """公开模式下 read_status 只留状态词（完整 / 存疑 / 辨认不清），笔迹观测剥掉。"""
+    if not v or not STRIP_ANSWERS:
+        return v
+    return sync_publish.strip_read_status_value(v)
+
+
+def parse_question_file(path, subject, raw=None):
     """解析题库卡片（题库/<卷>/第NN题.md）。"""
-    raw = path.read_text(encoding='utf-8-sig')
+    if raw is None:
+        raw = path.read_text(encoding='utf-8-sig')
     fm, body = parse_frontmatter(raw)
     rel = path.relative_to(ROOT).as_posix()
     sections = {}
@@ -133,9 +146,9 @@ def parse_question_file(path, subject):
         'qtype': fm.get('qtype') or '',
         'points': pts if isinstance(pts, list) else ([pts] if pts else []),
         'answer_source': fm.get('answer_source') or '',
-        'read_status': fm.get('read_status') or '',
-        'attribution': fm.get('attribution') or '',
-        'corrected': fm.get('corrected') or '',
+        'read_status': clean_value(fm.get('read_status') or ''),
+        'attribution': '' if STRIP_ANSWERS else (fm.get('attribution') or ''),
+        'corrected': '' if STRIP_ANSWERS else (fm.get('corrected') or ''),
         'scenario': fm.get('scenario') or '',
         'layer': fm.get('layer') or '',
         'points_total': fm.get('points_total') or '',
@@ -143,8 +156,9 @@ def parse_question_file(path, subject):
     }
 
 
-def parse_file(path, subject):
-    raw = path.read_text(encoding='utf-8-sig')
+def parse_file(path, subject, raw=None):
+    if raw is None:
+        raw = path.read_text(encoding='utf-8-sig')
     fm, body = parse_frontmatter(raw)
     rel = path.relative_to(ROOT).as_posix()
     kind = fm.get('kind') or guess_kind(path.name)
@@ -371,14 +385,21 @@ def main(argv=None):
     STRIP_ANSWERS = args.strip_answers
     files = []
     report = []
+    # 公开模式下先按唯一来源的脱敏规则处理原文，再解析成结构化数据
+    private_vols = sync_publish.load_private_volumes(ROOT) if STRIP_ANSWERS else set()
     for sub in sorted(p for p in ROOT.iterdir() if p.is_dir()):
         kb = sub / '知识库'
         if not kb.is_dir():
             continue
         for md in sorted(kb.glob('*.md')):
-            parsed = parse_file(md, sub.name)
+            raw = md.read_text(encoding='utf-8-sig')
+            if STRIP_ANSWERS:
+                raw = sync_publish.strip_kb(raw, private_vols,
+                                           md.name == '答题技巧卡.md',
+                                           md.name == '00-索引.md')
+            parsed = parse_file(md, sub.name, raw)
             files.append(parsed)
-            heads = sum(1 for l in md.read_text(encoding='utf-8-sig').split('\n') if l.startswith('### '))
+            heads = sum(1 for l in raw.split('\n') if l.startswith('### '))
             got = sum(1 for c in parsed['chapters'] for b in c['blocks'] if b.get('type') == 'entry')
             report.append({'file': parsed['path'], 'chapters': len(parsed['chapters']),
                            'h3': heads, 'entries': got, 'fields': parsed['fields_count'],
@@ -398,7 +419,10 @@ def main(argv=None):
         if not tb.is_dir():
             continue
         for md in sorted(tb.rglob('*.md')):
-            q = parse_question_file(md, sub.name)
+            raw = md.read_text(encoding='utf-8-sig')
+            if STRIP_ANSWERS:
+                raw = sync_publish.strip_question(raw)
+            q = parse_question_file(md, sub.name, raw)
             questions[q['path']] = q
 
     # 相关例题 -> 题卡路径回链（卷次 + 题号）
@@ -447,7 +471,8 @@ def main(argv=None):
         # 题卡：作答与批改段落；知识库卡片：我的表现 / 对策 / 我的作答 等字段。
         for q in questions.values():
             q['sections'].pop('作答与批改', None)
-        PRIVATE_KB_FIELDS = ('我的表现', '我的作答', '对策', '批改', '失分归因')
+        # 字段判定用唯一来源的常量（与脱敏器、产物检查同口径）
+        PRIVATE_KB_FIELDS = sync_publish.KB_PRIVATE_FIELDS
         for f in files:
             for ch in f['chapters']:
                 for blk in ch['blocks']:
